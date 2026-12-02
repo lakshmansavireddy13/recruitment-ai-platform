@@ -1,7 +1,18 @@
 import os
+from urllib.parse import quote_plus
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+def build_db_uri():
+    """Builds the MySQL connection string from environment variables."""
+    user = os.environ.get("DB_USER", "")
+    password = quote_plus(os.environ.get("DB_PASSWORD", ""))
+    host = os.environ.get("DB_HOST", "localhost")
+    port = os.environ.get("DB_PORT", "3306")
+    name = os.environ.get("DB_NAME", "")
+    return f"mysql+pymysql://{user}:{password}@{host}:{port}/{name}"
 
 
 class Config:
@@ -9,6 +20,13 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY")
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB upload limit
     UPLOAD_FOLDER = os.path.join(os.path.abspath(os.path.dirname(__file__)), "uploads")
+
+    SQLALCHEMY_DATABASE_URI = build_db_uri()
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,   # test a connection before using it
+        "pool_recycle": 280,     # refresh connections before MySQL closes them
+    }
 
 
 class DevelopmentConfig(Config):
