@@ -1,10 +1,434 @@
-{% extends "base.html" %}
-{% block title %}Recruiter Dashboard | RecruitAI{% endblock %}
+{% extends "layouts/app_shell.html" %}
+{% block title %}CV Analysis Results | TalentRank{% endblock %}
 
 {% block content %}
-<h1 class="h3">Welcome, {{ current_user.recruiter.full_name }}</h1>
-<p class="text-muted">Recruiter dashboard &middot; {{ current_user.recruiter.company_name }}</p>
-<div class="alert alert-info">
-    Coming in later phases: job postings, applicants, ranking, and interview questions.
+<!-- Header Row -->
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">CV Analysis Results</h1>
+        <p class="tr-page-subtitle">
+            {{ subtitle_position }} &bull; {{ kpis.total }} candidate{{ '' if kpis.total == 1 else 's' }} analyzed
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="dropdown">
+            <button class="tr-btn tr-btn-outline dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                <li>
+                    <a class="dropdown-item small" href="{{ url_for('recruiter.export_csv', job_id=filters.job_id, experience=filters.experience, location=filters.location, q=filters.q) }}">
+                        Export Filtered CSV
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item small" href="{{ url_for('recruiter.export_csv', top=10, job_id=filters.job_id, experience=filters.experience, location=filters.location, q=filters.q) }}">
+                        Export Top 10 CSV
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <a class="tr-btn tr-btn-indigo" href="{{ url_for('recruiter.export_csv', top=10, job_id=filters.job_id, experience=filters.experience, location=filters.location, q=filters.q) }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Export Top 10
+        </a>
+
+        <a class="tr-btn tr-btn-primary" href="{{ url_for('recruiter.upload_cv') }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload CVs
+        </a>
+    </div>
 </div>
+
+{% if not jobs %}
+<div class="tr-card p-4 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div>
+        <h2 class="h6 fw-bold mb-1">Welcome to TalentRank AI</h2>
+        <p class="text-muted small mb-0">
+            Create your first job posting or load realistic sample jobs and analyzed CVs to explore the full dashboard immediately.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('recruiter.jobs') }}" class="tr-btn tr-btn-outline">Create Job</a>
+        <form method="post" action="{{ url_for('recruiter.seed_demo') }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="tr-btn tr-btn-primary">Load Sample Data</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- KPI Summary Cards -->
+<div class="tr-kpi-grid">
+    <div class="tr-card tr-kpi-card">
+        <div class="tr-kpi-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+            <div class="tr-kpi-label">Total Candidates</div>
+            <div class="tr-kpi-value">{{ kpis.total }}</div>
+            <div class="tr-kpi-note">Across all screenings</div>
+        </div>
+    </div>
+
+    <div class="tr-card tr-kpi-card">
+        <div class="tr-kpi-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div>
+            <div class="tr-kpi-label">Highest Score</div>
+            <div class="tr-kpi-value">{{ kpis.highest }}</div>
+            <div class="tr-kpi-note">Best match score</div>
+        </div>
+    </div>
+
+    <div class="tr-card tr-kpi-card">
+        <div class="tr-kpi-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div>
+            <div class="tr-kpi-label">Average Score</div>
+            <div class="tr-kpi-value">{{ kpis.average }}</div>
+            <div class="tr-kpi-note">Across all candidates</div>
+        </div>
+    </div>
+
+    <div class="tr-card tr-kpi-card">
+        <div class="tr-kpi-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+        </div>
+        <div>
+            <div class="tr-kpi-label">Recommended</div>
+            <div class="tr-kpi-value">{{ kpis.recommended }}</div>
+            <div class="tr-kpi-note">Recommended candidates</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Panel + Candidate Ranking Table -->
+<div class="tr-workspace-grid" id="ranking-table">
+    <!-- Left Filter Panel -->
+    <aside class="tr-card tr-filter-card">
+        <div class="tr-filter-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Search Filters
+        </div>
+
+        <form method="get" action="{{ url_for('recruiter.dashboard') }}" class="d-flex flex-column gap-3">
+            {% if filters.q %}
+                <input type="hidden" name="q" value="{{ filters.q }}">
+            {% endif %}
+
+            <div>
+                <label class="tr-field-label" for="filter-job">Position</label>
+                <select class="tr-select" id="filter-job" name="job_id">
+                    <option value="">All Positions</option>
+                    {% for job in jobs %}
+                        <option value="{{ job.id }}" {% if filters.job_id == job.id %}selected{% endif %}>
+                            {{ job.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="tr-field-label" for="filter-exp">Experience</label>
+                <select class="tr-select" id="filter-exp" name="experience">
+                    <option value="" {% if not filters.experience %}selected{% endif %}>All Experience</option>
+                    <option value="0-2" {% if filters.experience == '0-2' %}selected{% endif %}>0 - 2 Years</option>
+                    <option value="3-5" {% if filters.experience == '3-5' %}selected{% endif %}>3 - 5 Years</option>
+                    <option value="5+" {% if filters.experience == '5+' %}selected{% endif %}>5+ Years</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="tr-field-label" for="filter-loc">Location</label>
+                <select class="tr-select" id="filter-loc" name="location">
+                    <option value="">All Locations</option>
+                    {% for loc in distinct_locations %}
+                        <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="tr-field-label" for="filter-skills">Skills (Must Have)</label>
+                <select class="tr-select" id="filter-skills" name="skills" multiple size="4">
+                    {% for sk in all_skills %}
+                        <option value="{{ sk }}" {% if sk in filters.skills %}selected{% endif %}>{{ sk }}</option>
+                    {% endfor %}
+                </select>
+                <div class="text-muted mt-1" style="font-size: 0.7rem;">Hold Ctrl/Cmd to select multiple</div>
+            </div>
+
+            <div>
+                <label class="tr-field-label">Upload Date</label>
+                <div class="d-grid gap-2">
+                    <input type="date" class="tr-input" name="date_from" value="{{ filters.date_from }}" title="From date">
+                    <input type="date" class="tr-input" name="date_to" value="{{ filters.date_to }}" title="To date">
+                </div>
+            </div>
+
+            <button type="submit" class="tr-btn tr-btn-primary justify-content-center w-100 mt-1">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                Apply Filters
+            </button>
+            <a href="{{ url_for('recruiter.dashboard') }}" class="text-center text-decoration-none small fw-medium" style="color: var(--tr-primary);">
+                Reset Filters
+            </a>
+        </form>
+    </aside>
+
+    <!-- Right Candidate Ranking Table -->
+    <section class="tr-card tr-table-card">
+        <div class="tr-table-header">
+            <div>Rank</div>
+            <div>Candidate</div>
+            <div class="text-center">Match Score</div>
+            <div>Score Breakdown</div>
+            <div class="text-end">Actions</div>
+        </div>
+
+        {% for item in candidates %}
+            {% set r = 27 %}
+            {% set circ = 169.65 %}
+            {% set offset = circ - (circ * item.overall_score / 100.0) %}
+            {% set ring_color = '#2563eb' if item.overall_score >= 70 else '#3b82f6' if item.overall_score >= 50 else '#94a3b8' %}
+            <div class="tr-cand-row">
+                <div>
+                    <span class="tr-rank-badge {% if item.rank == 1 %}tr-rank-1{% elif item.rank == 2 %}tr-rank-2{% elif item.rank == 3 %}tr-rank-3{% else %}tr-rank-other{% endif %}">
+                        {{ item.rank }}
+                    </span>
+                </div>
+
+                <div class="tr-cand-info">
+                    <span class="tr-cand-avatar">{{ item.initials }}</span>
+                    <div class="min-w-0">
+                        <a href="{{ url_for('recruiter.candidate_detail', application_id=item.application_id) }}" class="tr-cand-name d-block text-truncate">
+                            {{ item.candidate_name }}
+                        </a>
+                        <div class="tr-cand-meta">
+                            <div>{{ item.job_title }}</div>
+                            <div>{{ '%.1f'|format(item.experience_years) }} Years Experience</div>
+                            <div class="d-flex align-items-center gap-1">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <span>{{ item.location }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="tr-score-ring">
+                        <svg width="66" height="66" viewBox="0 0 66 66">
+                            <circle cx="33" cy="33" r="{{ r }}" fill="none" stroke="#e2e8f0" stroke-width="5.5"/>
+                            <circle cx="33" cy="33" r="{{ r }}" fill="none" stroke="{{ ring_color }}" stroke-width="5.5"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="{{ circ }}"
+                                    stroke-dashoffset="{{ '%.2f'|format(offset) }}"/>
+                        </svg>
+                        <div class="tr-score-ring-text">
+                            <span class="tr-score-ring-val">{{ item.overall_score }}%</span>
+                            <span class="tr-score-ring-sub">Match Score</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tr-breakdown-list">
+                    <div class="tr-breakdown-row">
+                        <span class="tr-breakdown-label">Technical Skills</span>
+                        <div class="tr-bar-track"><div class="tr-bar-fill" style="width: {{ item.technical_score }}%;"></div></div>
+                        <span class="tr-breakdown-val">{{ item.technical_score }}%</span>
+                    </div>
+                    <div class="tr-breakdown-row">
+                        <span class="tr-breakdown-label">Communication</span>
+                        <div class="tr-bar-track"><div class="tr-bar-fill" style="width: {{ item.communication_score }}%;"></div></div>
+                        <span class="tr-breakdown-val">{{ item.communication_score }}%</span>
+                    </div>
+                    <div class="tr-breakdown-row">
+                        <span class="tr-breakdown-label">Experience</span>
+                        <div class="tr-bar-track"><div class="tr-bar-fill" style="width: {{ item.experience_score }}%;"></div></div>
+                        <span class="tr-breakdown-val">{{ item.experience_score }}%</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end gap-1">
+                    <a href="{{ url_for('recruiter.candidate_detail', application_id=item.application_id) }}" class="tr-btn tr-btn-outline py-1 px-2" style="font-size: 0.78rem;">
+                        View Profile
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-link text-muted px-1" type="button" data-bs-toggle="dropdown" aria-label="Candidate actions">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li>
+                                <form method="post" action="{{ url_for('recruiter.update_candidate_status', application_id=item.application_id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="shortlisted">
+                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                    <button type="submit" class="dropdown-item small">Mark Shortlisted</button>
+                                </form>
+                            </li>
+                            <li>
+                                <form method="post" action="{{ url_for('recruiter.update_candidate_status', application_id=item.application_id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="under_review">
+                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                    <button type="submit" class="dropdown-item small">Mark Consider</button>
+                                </form>
+                            </li>
+                            <li>
+                                <form method="post" action="{{ url_for('recruiter.update_candidate_status', application_id=item.application_id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="rejected">
+                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                    <button type="submit" class="dropdown-item small text-danger">Mark Not Suitable</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="p-5 text-center text-muted">
+                <p class="mb-2 fw-semibold">No candidates match the current filters.</p>
+                <a href="{{ url_for('recruiter.upload_cv') }}" class="tr-btn tr-btn-primary">Upload CVs</a>
+            </div>
+        {% endfor %}
+    </section>
+</div>
+
+<!-- Bottom Analytics Row -->
+<div class="tr-analytics-grid">
+    <div class="tr-card tr-chart-card">
+        <div class="tr-chart-title">Match Score Distribution</div>
+        <div class="tr-chart-box">
+            <canvas id="chart-distribution"></canvas>
+        </div>
+    </div>
+
+    <div class="tr-card tr-chart-card">
+        <div class="tr-chart-title">Average Score by Category</div>
+        <div class="tr-chart-box">
+            <canvas id="chart-categories"></canvas>
+        </div>
+    </div>
+
+    <div class="tr-card tr-chart-card">
+        <div class="tr-chart-title">Candidate Status</div>
+        <div class="tr-donut-wrap">
+            <div class="tr-donut-box">
+                <canvas id="chart-status"></canvas>
+                <div class="tr-donut-center">
+                    <span class="tr-donut-total">{{ charts.total }}</span>
+                    <span class="tr-donut-label">Total</span>
+                </div>
+            </div>
+            <div>
+                {% set total_safe = charts.total if charts.total > 0 else 1 %}
+                <div class="tr-legend-row">
+                    <span><span class="tr-dot" style="background:#3b82f6;"></span>Shortlisted</span>
+                    <strong>{{ charts.status_counts[0] }} ({{ ((charts.status_counts[0] / total_safe) * 100)|round|int }}%)</strong>
+                </div>
+                <div class="tr-legend-row">
+                    <span><span class="tr-dot" style="background:#22c55e;"></span>Consider</span>
+                    <strong>{{ charts.status_counts[1] }} ({{ ((charts.status_counts[1] / total_safe) * 100)|round|int }}%)</strong>
+                </div>
+                <div class="tr-legend-row">
+                    <span><span class="tr-dot" style="background:#94a3b8;"></span>Not Suitable</span>
+                    <strong>{{ charts.status_counts[2] }} ({{ ((charts.status_counts[2] / total_safe) * 100)|round|int }}%)</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const distData = {{ charts.distribution|tojson }};
+    const catLabels = {{ charts.category_labels|tojson }};
+    const catAvgs = {{ charts.category_averages|tojson }};
+    const statusCounts = {{ charts.status_counts|tojson }};
+
+    if (typeof Chart === "undefined") return;
+
+    const distCtx = document.getElementById("chart-distribution");
+    if (distCtx) {
+        new Chart(distCtx, {
+            type: "bar",
+            data: {
+                labels: ["0-20%", "21-40%", "41-60%", "61-80%", "81-100%"],
+                datasets: [{
+                    data: distData,
+                    backgroundColor: "#60a5fa",
+                    borderRadius: 5,
+                    barPercentage: 0.55
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: "#64748b", font: { size: 11 } }, grid: { color: "#f1f5f9" } },
+                    x: { ticks: { color: "#64748b", font: { size: 11 } }, grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    const catCtx = document.getElementById("chart-categories");
+    if (catCtx) {
+        new Chart(catCtx, {
+            type: "bar",
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    data: catAvgs,
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 5,
+                    barThickness: 14
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", color: "#64748b", font: { size: 11 } }, grid: { color: "#f1f5f9" } },
+                    y: { ticks: { color: "#334155", font: { size: 11 } }, grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    const statusCtx = document.getElementById("chart-status");
+    if (statusCtx) {
+        const hasAny = statusCounts.some(v => v > 0);
+        new Chart(statusCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["Shortlisted", "Consider", "Not Suitable"],
+                datasets: [{
+                    data: hasAny ? statusCounts : [1, 0, 0],
+                    backgroundColor: hasAny ? ["#3b82f6", "#22c55e", "#94a3b8"] : ["#e2e8f0", "#e2e8f0", "#e2e8f0"],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+})();
+</script>
 {% endblock %}

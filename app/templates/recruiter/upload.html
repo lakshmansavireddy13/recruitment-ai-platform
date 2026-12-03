@@ -1,0 +1,104 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Upload CVs | TalentRank{% endblock %}
+
+{% block content %}
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">Upload & Analyze CVs</h1>
+        <p class="tr-page-subtitle">Upload single or multiple candidate resumes (PDF, DOCX, TXT) for instant AI scoring and ranking.</p>
+    </div>
+    <a href="{{ url_for('recruiter.dashboard') }}" class="tr-btn tr-btn-outline">Back to Results</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="tr-card p-4">
+            {% if not jobs %}
+                <div class="alert alert-warning small">
+                    You need at least one job posting before uploading CVs.
+                    <a href="{{ url_for('recruiter.jobs') }}" class="fw-semibold">Create a job posting</a> or load sample data on the dashboard.
+                </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" id="upload-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="tr-field-label" for="job_id">Target Job Position</label>
+                    <select class="tr-select" id="job_id" name="job_id" required>
+                        <option value="">Select a job position...</option>
+                        {% for job in jobs %}
+                            <option value="{{ job.id }}">{{ job.title }} ({{ job.location or 'Remote' }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="tr-field-label">Candidate Resumes</label>
+                    <div class="tr-dropzone" id="dropzone">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" class="mb-2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <div class="fw-semibold mb-1">Drag & drop CV files here, or click to browse</div>
+                        <div class="text-muted small">Supports PDF, DOCX, and TXT up to 5 MB each</div>
+                        <input type="file" name="cv_files" id="cv_files" multiple accept=".pdf,.docx,.txt" class="d-none">
+                    </div>
+                    <ul id="file-list" class="list-group list-group-flush mt-3 small"></ul>
+                </div>
+
+                <button type="submit" class="tr-btn tr-btn-primary" {% if not jobs %}disabled{% endif %}>
+                    Parse &amp; Score CVs
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="tr-card p-4">
+            <h2 class="h6 fw-bold mb-3">What happens on upload?</h2>
+            <ol class="small text-muted ps-3 mb-0 d-flex flex-column gap-2">
+                <li><strong>Text Extraction:</strong> Extracts text cleanly from PDF, DOCX, and TXT resumes.</li>
+                <li><strong>Entity &amp; Skill Parsing:</strong> Detects contact info, experience years, education, and technical/soft skills.</li>
+                <li><strong>5-Dimension AI Scoring:</strong> Computes Technical Skills, Communication, Experience, Problem Solving, and Customer Focus.</li>
+                <li><strong>RAG Indexing:</strong> Makes every CV passage searchable in RAG Search &amp; AI Chat immediately.</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const dropzone = document.getElementById("dropzone");
+    const input = document.getElementById("cv_files");
+    const fileList = document.getElementById("file-list");
+    if (!dropzone || !input) return;
+
+    function renderFiles(files) {
+        fileList.innerHTML = "";
+        Array.from(files).forEach(f => {
+            const li = document.createElement("li");
+            li.className = "list-group-item d-flex justify-content-between align-items-center px-0";
+            li.innerHTML = `<span>${f.name}</span><span class="text-muted">${(f.size / 1024).toFixed(1)} KB</span>`;
+            fileList.appendChild(li);
+        });
+    }
+
+    dropzone.addEventListener("click", () => input.click());
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files.length) {
+            input.files = e.dataTransfer.files;
+            renderFiles(input.files);
+        }
+    });
+    input.addEventListener("change", () => renderFiles(input.files));
+})();
+</script>
+{% endblock %}

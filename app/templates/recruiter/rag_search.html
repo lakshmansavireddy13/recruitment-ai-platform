@@ -1,0 +1,72 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}RAG Search | TalentRank{% endblock %}
+
+{% block content %}
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">RAG Semantic CV Search</h1>
+        <p class="tr-page-subtitle">Search inside parsed CV passages using TF-IDF &amp; cosine similarity retrieval.</p>
+    </div>
+</div>
+
+<div class="tr-card p-4 mb-4">
+    <form method="get" action="{{ url_for('recruiter.rag_search') }}" class="row g-2 align-items-end">
+        <div class="col-md-7">
+            <label class="tr-field-label" for="rag-q">Search Query</label>
+            <input type="text" class="tr-input" id="rag-q" name="q" value="{{ query }}"
+                   placeholder="e.g. Zendesk escalation handling SLA dashboard CSAT or Flask REST API Docker">
+        </div>
+        <div class="col-md-3">
+            <label class="tr-field-label" for="rag-job">Position Scope</label>
+            <select class="tr-select" id="rag-job" name="job_id">
+                <option value="">All Positions</option>
+                {% for job in jobs %}
+                    <option value="{{ job.id }}" {% if selected_job_id == job.id %}selected{% endif %}>{{ job.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="tr-btn tr-btn-primary w-100 justify-content-center">Search CVs</button>
+        </div>
+    </form>
+</div>
+
+{% if query %}
+    <div class="d-flex flex-column gap-3">
+        {% for res in results %}
+            <div class="tr-card p-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                    <div>
+                        <a href="{{ url_for('recruiter.candidate_detail', application_id=res.application_id) }}" class="h6 fw-bold text-decoration-none">
+                            {{ res.candidate_name }}
+                        </a>
+                        <div class="small text-muted">
+                            {{ res.job_title }} &bull; {{ '%.1f'|format(res.experience_years) }} yrs &bull; {{ res.location }}
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-primary-subtle text-primary">{{ res.relevance_pct }}% RAG Relevance</span>
+                        <span class="badge bg-light text-dark border">{{ res.match_score|round|int }}% Match</span>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-2">"...{{ res.snippet }}..."</p>
+                {% if res.matched_terms %}
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for term in res.matched_terms %}
+                            <span class="badge bg-success-subtle text-success">{{ term }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="tr-card p-5 text-center text-muted">
+                No matching CV passages found for "<strong>{{ query }}</strong>". Try broader keywords or upload more resumes.
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="tr-card p-5 text-center text-muted">
+        Enter a skill, tool, achievement, or domain phrase above to retrieve the highest-matching CV passages.
+    </div>
+{% endif %}
+{% endblock %}

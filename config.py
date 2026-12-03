@@ -6,7 +6,13 @@ load_dotenv()
 
 
 def build_db_uri():
-    """Builds the MySQL connection string from environment variables."""
+    """Builds the MySQL connection string from MYSQL_URL/DATABASE_URL or DB_* env vars."""
+    url = (os.environ.get("MYSQL_URL") or os.environ.get("DATABASE_URL") or "").strip()
+    if url:
+        if url.startswith("mysql://"):
+            return "mysql+pymysql://" + url[len("mysql://"):]
+        return url
+
     user = os.environ.get("DB_USER", "")
     password = quote_plus(os.environ.get("DB_PASSWORD", ""))
     host = os.environ.get("DB_HOST", "localhost")
@@ -37,6 +43,7 @@ class ProductionConfig(Config):
     DEBUG = False
     SESSION_COOKIE_HTTPONLY = True   # JavaScript cannot read the session cookie
     SESSION_COOKIE_SAMESITE = "Lax"  # browser won't send it on cross-site POSTs
+
 
 config_by_name = {
     "development": DevelopmentConfig,

@@ -1,10 +1,93 @@
 {% extends "base.html" %}
-{% block title %}Candidate Dashboard | RecruitAI{% endblock %}
+{% block title %}Candidate Dashboard | TalentRank{% endblock %}
 
 {% block content %}
-<h1 class="h3">Welcome, {{ current_user.candidate.full_name }}</h1>
-<p class="text-muted">Candidate dashboard</p>
-<div class="alert alert-info">
-    Coming in later phases: your profile, resume upload, job listings, and application status.
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">Welcome, {{ candidate.full_name }}</h1>
+        <p class="tr-page-subtitle">Upload your resume, check detected skills, and apply to open roles.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tr-card p-4 mb-4">
+            <h2 class="h6 fw-bold mb-3">Upload Resume (PDF, DOCX, TXT)</h2>
+            <form method="post" action="{{ url_for('candidate.upload_resume') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="file" name="resume_file" accept=".pdf,.docx,.txt" class="form-control mb-3" required>
+                <button type="submit" class="tr-btn tr-btn-primary w-100 justify-content-center">Upload &amp; Extract Skills</button>
+            </form>
+        </div>
+
+        <div class="tr-card p-4">
+            <h2 class="h6 fw-bold mb-3">Your Resumes</h2>
+            {% for r in resumes %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="fw-semibold small">{{ r.original_filename }}</div>
+                    <div class="text-muted mb-2" style="font-size: 0.75rem;">Uploaded {{ r.uploaded_at.strftime('%Y-%m-%d %H:%M') if r.uploaded_at else '' }}</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for es in r.extracted_skills %}
+                            <span class="badge bg-primary-subtle text-primary">{{ es.skill.name }}</span>
+                        {% else %}
+                            <span class="text-muted small">No skills detected</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No resume uploaded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="tr-card p-4 mb-4">
+            <h2 class="h6 fw-bold mb-3">Open Job Positions</h2>
+            {% for job in open_jobs %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="fw-bold">{{ job.title }}</div>
+                            <div class="small text-muted">{{ job.location or 'Remote' }} &bull; {{ job.min_experience }}+ yrs exp</div>
+                        </div>
+                        {% if job.id in applied_job_ids %}
+                            <span class="badge bg-success-subtle text-success">Applied</span>
+                        {% else %}
+                            <form method="post" action="{{ url_for('candidate.apply_job', job_id=job.id) }}" class="m-0">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="tr-btn tr-btn-primary py-1 px-3 small">Apply Now</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    <p class="small text-secondary mt-2 mb-2">{{ job.description }}</p>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for js in job.job_skills %}
+                            <span class="badge bg-light text-dark border">{{ js.skill.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No open job positions available right now.</p>
+            {% endfor %}
+        </div>
+
+        <div class="tr-card p-4">
+            <h2 class="h6 fw-bold mb-3">Your Applications</h2>
+            {% for app_row in applications %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+                    <div>
+                        <div class="fw-semibold">{{ app_row.job.title }}</div>
+                        <div class="text-muted">Resume: {{ app_row.resume.original_filename }}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold text-primary">{{ (app_row.keyword_match_score or 0)|round|int }}% Match</div>
+                        <span class="badge bg-secondary-subtle text-dark text-uppercase">{{ app_row.status }}</span>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">You haven't applied to any jobs yet.</p>
+            {% endfor %}
+        </div>
+    </div>
 </div>
 {% endblock %}

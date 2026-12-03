@@ -1,0 +1,112 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Job Postings | TalentRank{% endblock %}
+
+{% block content %}
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">Job Postings</h1>
+        <p class="tr-page-subtitle">Define roles and required skills used by the AI CV scoring engine.</p>
+    </div>
+    <a href="{{ url_for('recruiter.upload_cv') }}" class="tr-btn tr-btn-primary">Upload CVs</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tr-card p-4">
+            <h2 class="h6 fw-bold mb-3">Create New Job Posting</h2>
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="tr-field-label" for="title">Job Title</label>
+                    <input type="text" class="tr-input" id="title" name="title" placeholder="e.g. Customer Service Representative" required>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label class="tr-field-label" for="location">Location</label>
+                        <input type="text" class="tr-input" id="location" name="location" placeholder="Jakarta, Indonesia">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="tr-field-label" for="job_type">Employment Type</label>
+                        <select class="tr-select" id="job_type" name="job_type">
+                            <option value="full_time">Full Time</option>
+                            <option value="part_time">Part Time</option>
+                            <option value="contract">Contract</option>
+                            <option value="internship">Internship</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="tr-field-label" for="min_experience">Min Exp (Years)</label>
+                        <input type="number" step="0.5" min="0" class="tr-input" id="min_experience" name="min_experience" value="2">
+                    </div>
+                    <div class="col-6">
+                        <label class="tr-field-label" for="max_experience">Max Exp (Years)</label>
+                        <input type="number" step="0.5" min="0" class="tr-input" id="max_experience" name="max_experience" value="5">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="tr-field-label" for="description">Role Description</label>
+                    <textarea class="tr-input" id="description" name="description" rows="4" placeholder="Describe responsibilities, tools, and expectations..." required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="tr-field-label">Required Skills</label>
+                    <div class="border rounded-3 p-2" style="max-height: 150px; overflow-y: auto;">
+                        <div class="row g-1">
+                            {% for sk in all_skills %}
+                                <div class="col-6">
+                                    <label class="small d-flex align-items-center gap-2">
+                                        <input type="checkbox" name="skill_ids" value="{{ sk.id }}">
+                                        <span>{{ sk.name }}</span>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="tr-btn tr-btn-primary w-100 justify-content-center">Create Job</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="d-flex flex-column gap-3">
+            {% for job in jobs %}
+                <div class="tr-card p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">{{ job.title }}</h3>
+                            <div class="small text-muted">
+                                {{ job.location or 'Remote' }} &bull; {{ job.min_experience }}–{{ job.max_experience or '+' }} yrs exp &bull;
+                                {{ job.applications|length }} candidate(s)
+                            </div>
+                        </div>
+                        <span class="badge {% if job.status == 'open' %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %} text-uppercase">
+                            {{ job.status }}
+                        </span>
+                    </div>
+                    <p class="small text-secondary mb-3">{{ job.description }}</p>
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        {% for js in job.job_skills %}
+                            <span class="badge bg-primary-subtle text-primary">{{ js.skill.name }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('recruiter.dashboard', job_id=job.id) }}" class="tr-btn tr-btn-outline py-1 px-2 small">View Rankings</a>
+                        <form method="post" action="{{ url_for('recruiter.toggle_job_status', job_id=job.id) }}" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="tr-btn tr-btn-outline py-1 px-2 small">
+                                {{ 'Close Job' if job.status == 'open' else 'Reopen Job' }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="tr-card p-5 text-center text-muted">
+                    No job postings created yet. Create one on the left to start screening CVs.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

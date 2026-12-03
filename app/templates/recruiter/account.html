@@ -1,0 +1,42 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Account | TalentRank{% endblock %}
+
+{% block content %}
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">Recruiter Account</h1>
+        <p class="tr-page-subtitle">Manage your profile and company information.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="tr-card p-4">
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="tr-field-label">Email</label>
+                    <input type="email" class="tr-input bg-light" value="{{ current_user.email }}" disabled>
+                </div>
+                <div class="mb-3">
+                    <label class="tr-field-label" for="full_name">Full Name</label>
+                    <input type="text" class="tr-input" id="full_name" name="full_name" value="{{ recruiter.full_name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="tr-field-label" for="company_name">Company Name</label>
+                    <input type="text" class="tr-input" id="company_name" name="company_name" value="{{ recruiter.company_name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="tr-field-label" for="designation">Role / Designation</label>
+                    <input type="text" class="tr-input" id="designation" name="designation" value="{{ recruiter.designation or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="tr-field-label" for="phone">Phone</label>
+                    <input type="text" class="tr-input" id="phone" name="phone" value="{{ recruiter.phone or '' }}">
+                </div>
+                <button type="submit" class="tr-btn tr-btn-primary">Save Profile</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

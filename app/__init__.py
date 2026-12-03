@@ -27,6 +27,14 @@ def create_app(config_name="development"):
         app.register_blueprint(blueprint)
 
     register_error_handlers(app)
+
+    with app.app_context():
+        try:
+            from app.services.db_init import ensure_schema
+            ensure_schema()
+        except Exception:
+            db.session.rollback()
+
     return app
 
 

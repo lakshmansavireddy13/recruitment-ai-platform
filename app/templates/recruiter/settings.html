@@ -1,0 +1,58 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Scoring Settings | TalentRank{% endblock %}
+
+{% block content %}
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">Scoring &amp; AI Settings</h1>
+        <p class="tr-page-subtitle">Customize dimension weights and recommendation thresholds applied to newly analyzed CVs.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="tr-card p-4">
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h2 class="h6 fw-bold mb-3">Category Weights</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="tr-field-label" for="weight_technical">Technical Skills Weight</label>
+                        <input type="number" class="tr-input" id="weight_technical" name="weight_technical" value="{{ settings.weight_technical }}" min="0" max="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="tr-field-label" for="weight_communication">Communication Weight</label>
+                        <input type="number" class="tr-input" id="weight_communication" name="weight_communication" value="{{ settings.weight_communication }}" min="0" max="100">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="tr-field-label" for="weight_experience">Experience Weight</label>
+                        <input type="number" class="tr-input" id="weight_experience" name="weight_experience" value="{{ settings.weight_experience }}" min="0" max="100">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="tr-field-label" for="weight_problem_solving">Problem Solving Weight</label>
+                        <input type="number" class="tr-input" id="weight_problem_solving" name="weight_problem_solving" value="{{ settings.weight_problem_solving }}" min="0" max="100">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="tr-field-label" for="weight_customer_focus">Customer Focus Weight</label>
+                        <input type="number" class="tr-input" id="weight_customer_focus" name="weight_customer_focus" value="{{ settings.weight_customer_focus }}" min="0" max="100">
+                    </div>
+                </div>
+
+                <h2 class="h6 fw-bold mb-3">Recommendation Thresholds</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="tr-field-label" for="shortlist_threshold">Shortlisted Minimum (%)</label>
+                        <input type="number" class="tr-input" id="shortlist_threshold" name="shortlist_threshold" value="{{ settings.shortlist_threshold }}" min="50" max="95">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="tr-field-label" for="consider_threshold">Consider Minimum (%)</label>
+                        <input type="number" class="tr-input" id="consider_threshold" name="consider_threshold" value="{{ settings.consider_threshold }}" min="20" max="74">
+                    </div>
+                </div>
+
+                <button type="submit" class="tr-btn tr-btn-primary">Save Settings</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

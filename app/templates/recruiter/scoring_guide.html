@@ -1,0 +1,46 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Scoring Guide | TalentRank{% endblock %}
+
+{% block content %}
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">TalentRank Scoring Guide</h1>
+        <p class="tr-page-subtitle">Transparent methodology behind every candidate match score and recommendation badge.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="tr-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">5 Evaluation Dimensions</h2>
+            <ul class="small text-secondary ps-3 mb-0 d-flex flex-column gap-2">
+                <li><strong>Technical Skills ({{ settings.weight_technical }}% weight):</strong> Overlap against required job skills plus TF-IDF cosine similarity to the job description.</li>
+                <li><strong>Communication ({{ settings.weight_communication }}% weight):</strong> Evidence of written/verbal communication, stakeholder collaboration, and language fluency.</li>
+                <li><strong>Experience ({{ settings.weight_experience }}% weight):</strong> Years of experience benchmarked against the job's minimum and maximum targets.</li>
+                <li><strong>Problem Solving ({{ settings.weight_problem_solving }}% weight):</strong> Signals of troubleshooting, analytics, debugging, optimization, and root-cause resolution.</li>
+                <li><strong>Customer Focus ({{ settings.weight_customer_focus }}% weight):</strong> Signals of CSAT, SLA ownership, CRM/ticketing workflows, and client impact.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="tr-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Recommendation Tiers</h2>
+            <div class="d-flex flex-column gap-3 small">
+                <div class="p-3 rounded-3 bg-primary-subtle">
+                    <strong class="text-primary">Shortlisted (&ge; {{ settings.shortlist_threshold }}%)</strong>
+                    <div class="text-secondary mt-1">Strong match across core skills and experience. Prioritized for immediate recruiter outreach.</div>
+                </div>
+                <div class="p-3 rounded-3 bg-success-subtle">
+                    <strong class="text-success">Consider ({{ settings.consider_threshold }}% – {{ settings.shortlist_threshold - 1 }}%)</strong>
+                    <div class="text-secondary mt-1">Solid baseline fit with minor skill or experience gaps worth probing in a screening call.</div>
+                </div>
+                <div class="p-3 rounded-3 bg-light border">
+                    <strong class="text-dark">Not Suitable (&lt; {{ settings.consider_threshold }}%)</strong>
+                    <div class="text-secondary mt-1">Low alignment with the position's core requirements.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

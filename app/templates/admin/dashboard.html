@@ -1,28 +1,56 @@
 {% extends "base.html" %}
-{% block title %}Admin Dashboard | RecruitAI{% endblock %}
+{% block title %}Admin Dashboard | TalentRank{% endblock %}
 
 {% block content %}
-<h1 class="h3">Admin dashboard</h1>
-<p class="text-muted">Signed in as {{ current_user.email }}</p>
+<div class="tr-page-header">
+    <div>
+        <h1 class="tr-page-title">Admin Dashboard</h1>
+        <p class="tr-page-subtitle">Signed in as {{ current_user.email }}</p>
+    </div>
+</div>
 
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card text-center"><div class="card-body">
-            <div class="display-6">{{ counts.total }}</div>
-            <div class="text-muted">Total users</div>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card text-center"><div class="card-body">
-            <div class="display-6">{{ counts.candidates }}</div>
-            <div class="text-muted">Candidates</div>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card text-center"><div class="card-body">
-            <div class="display-6">{{ counts.recruiters }}</div>
-            <div class="text-muted">Recruiters</div>
-        </div></div>
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-6"><div class="tr-card p-3 text-center"><div class="h4 fw-bold mb-0">{{ counts.total }}</div><div class="small text-muted">Users</div></div></div>
+    <div class="col-md-2 col-6"><div class="tr-card p-3 text-center"><div class="h4 fw-bold mb-0">{{ counts.recruiters }}</div><div class="small text-muted">Recruiters</div></div></div>
+    <div class="col-md-2 col-6"><div class="tr-card p-3 text-center"><div class="h4 fw-bold mb-0">{{ counts.candidates }}</div><div class="small text-muted">Candidates</div></div></div>
+    <div class="col-md-2 col-6"><div class="tr-card p-3 text-center"><div class="h4 fw-bold mb-0">{{ counts.jobs }}</div><div class="small text-muted">Jobs</div></div></div>
+    <div class="col-md-2 col-6"><div class="tr-card p-3 text-center"><div class="h4 fw-bold mb-0">{{ counts.resumes }}</div><div class="small text-muted">Resumes</div></div></div>
+    <div class="col-md-2 col-6"><div class="tr-card p-3 text-center"><div class="h4 fw-bold mb-0">{{ counts.applications }}</div><div class="small text-muted">Applications</div></div></div>
+</div>
+
+<div class="tr-card p-4">
+    <h2 class="h6 fw-bold mb-3">Registered Users</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0 small">
+            <thead>
+                <tr><th>Email</th><th>Role</th><th>Status</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td>{{ u.email }}</td>
+                        <td><span class="badge bg-light text-dark border text-uppercase">{{ u.role }}</span></td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge bg-success-subtle text-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">Disabled</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if u.id != current_user.id %}
+                                <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" class="m-0">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        {{ 'Disable' if u.is_active else 'Enable' }}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}
