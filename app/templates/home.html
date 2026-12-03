@@ -8,6 +8,9 @@
     <p class="col-md-8 fs-5">
         Analyze resumes, match candidates to jobs, and make better hiring decisions.
     </p>
-    <span class="badge bg-success">Phase 2 setup complete</span>
+    {% if not current_user.is_authenticated %}
+        <a class="btn btn-primary btn-lg me-2" href="{{ url_for('auth.register') }}">Get started</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
+    {% endif %}
 </div>
 {% endblock %}

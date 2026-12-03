@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | RecruitAI{% endblock %}
+
+{% block content %}
+<h1 class="h3">Admin dashboard</h1>
+<p class="text-muted">Signed in as {{ current_user.email }}</p>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card text-center"><div class="card-body">
+            <div class="display-6">{{ counts.total }}</div>
+            <div class="text-muted">Total users</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center"><div class="card-body">
+            <div class="display-6">{{ counts.candidates }}</div>
+            <div class="text-muted">Candidates</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center"><div class="card-body">
+            <div class="display-6">{{ counts.recruiters }}</div>
+            <div class="text-muted">Recruiters</div>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

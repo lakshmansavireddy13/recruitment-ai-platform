@@ -35,7 +35,8 @@ class DevelopmentConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
-
+    SESSION_COOKIE_HTTPONLY = True   # JavaScript cannot read the session cookie
+    SESSION_COOKIE_SAMESITE = "Lax"  # browser won't send it on cross-site POSTs
 
 config_by_name = {
     "development": DevelopmentConfig,

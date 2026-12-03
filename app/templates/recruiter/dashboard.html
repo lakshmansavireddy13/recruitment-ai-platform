@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard | RecruitAI{% endblock %}
+
+{% block content %}
+<h1 class="h3">Welcome, {{ current_user.recruiter.full_name }}</h1>
+<p class="text-muted">Recruiter dashboard &middot; {{ current_user.recruiter.company_name }}</p>
+<div class="alert alert-info">
+    Coming in later phases: job postings, applicants, ranking, and interview questions.
+</div>
+{% endblock %}
