@@ -1,5 +1,6 @@
 from flask import current_app
 from sqlalchemy import inspect
+from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models import Skill, User
@@ -26,15 +27,19 @@ def ensure_schema():
         db.create_all()
 
     existing_skill_names = {s.name.lower() for s in Skill.query.all()}
-    added = False
     for name in BASE_SKILLS + EXTRA_SKILLS:
         if name.lower() not in existing_skill_names:
-            db.session.add(Skill(name=name))
-            added = True
-    if added:
-        db.session.commit()
+            try:
+                db.session.add(Skill(name=name))
+                db.session.commit()
+                existing_skill_names.add(name.lower())
+            except IntegrityError:
+                db.session.rollback()
 
     if User.query.count() == 0:
-        from app.services.seed_demo import ensure_demo_recruiter, seed_recruiter_demo_data
-        recruiter = ensure_demo_recruiter()
-        seed_recruiter_demo_data(recruiter, current_app.config["UPLOAD_FOLDER"])
+        try:
+            from app.services.seed_demo import ensure_demo_recruiter, seed_recruiter_demo_data
+            recruiter = ensure_demo_recruiter()
+            seed_recruiter_demo_data(recruiter, current_app.config["UPLOAD_FOLDER"])
+        except IntegrityError:
+            db.session.rollback()

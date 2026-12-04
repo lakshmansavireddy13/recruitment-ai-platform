@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 from config import config_by_name
 from app.extensions import db, login_manager, csrf
 
@@ -28,12 +28,28 @@ def create_app(config_name="development"):
 
     register_error_handlers(app)
 
+    app.extensions["schema_ready"] = False
+
+    def _init_schema_once():
+        if app.extensions.get("schema_ready"):
+            return
+        from app.services.db_init import ensure_schema
+        ensure_schema()
+        app.extensions["schema_ready"] = True
+
     with app.app_context():
         try:
-            from app.services.db_init import ensure_schema
-            ensure_schema()
+            _init_schema_once()
         except Exception:
             db.session.rollback()
+            app.logger.exception("Initial schema check failed; will retry on first DB request.")
+
+    @app.before_request
+    def ensure_schema_ready():
+        if request.endpoint == "main.health" or request.endpoint == "static":
+            return
+        if not app.extensions.get("schema_ready"):
+            _init_schema_once()
 
     return app
 
@@ -56,6 +72,7 @@ def register_error_handlers(app):
     @app.errorhandler(500)
     def server_error(e):
         db.session.rollback()
+        app.logger.exception("Unhandled 500 error: %s", e)
         return render_template(
             "errors/error.html", code=500, title="Something went wrong",
             message="An unexpected error occurred. Please try again later.",

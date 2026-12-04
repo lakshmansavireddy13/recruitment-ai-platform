@@ -6,18 +6,24 @@ load_dotenv()
 
 
 def build_db_uri():
-    """Builds the MySQL connection string from MYSQL_URL/DATABASE_URL or DB_* env vars."""
-    url = (os.environ.get("MYSQL_URL") or os.environ.get("DATABASE_URL") or "").strip()
+    """Builds the MySQL connection string from Railway/cloud URLs or DB_* env vars."""
+    url = (
+        os.environ.get("MYSQL_URL")
+        or os.environ.get("DATABASE_URL")
+        or os.environ.get("MYSQL_PUBLIC_URL")
+        or ""
+    ).strip()
     if url:
         if url.startswith("mysql://"):
             return "mysql+pymysql://" + url[len("mysql://"):]
         return url
 
-    user = os.environ.get("DB_USER", "")
-    password = quote_plus(os.environ.get("DB_PASSWORD", ""))
-    host = os.environ.get("DB_HOST", "localhost")
-    port = os.environ.get("DB_PORT", "3306")
-    name = os.environ.get("DB_NAME", "")
+    user = os.environ.get("DB_USER") or os.environ.get("MYSQLUSER", "")
+    raw_password = os.environ.get("DB_PASSWORD") or os.environ.get("MYSQLPASSWORD", "")
+    password = quote_plus(raw_password)
+    host = os.environ.get("DB_HOST") or os.environ.get("MYSQLHOST", "localhost")
+    port = os.environ.get("DB_PORT") or os.environ.get("MYSQLPORT", "3306")
+    name = os.environ.get("DB_NAME") or os.environ.get("MYSQLDATABASE", "")
     return f"mysql+pymysql://{user}:{password}@{host}:{port}/{name}"
 
 
