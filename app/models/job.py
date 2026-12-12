@@ -31,8 +31,8 @@ class Job(db.Model):
 
     recruiter = db.relationship("Recruiter", back_populates="jobs")
     job_skills = db.relationship("JobSkill", back_populates="job", cascade="all, delete-orphan")
-    applications = db.relationship("Application", back_populates="job")
-    questions = db.relationship("InterviewQuestion", back_populates="job")
+    applications = db.relationship("Application", back_populates="job", passive_deletes=True)
+    questions = db.relationship("InterviewQuestion", back_populates="job", passive_deletes=True)
 
     def __repr__(self):
         return f"<Job {self.title}>"

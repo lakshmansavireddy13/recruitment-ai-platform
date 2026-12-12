@@ -22,8 +22,9 @@ def create_app(config_name="development"):
     from app.routes.admin import admin_bp
     from app.routes.recruiter import recruiter_bp
     from app.routes.candidate import candidate_bp
+    from app.routes.jobs import jobs_bp
 
-    for blueprint in (main_bp, auth_bp, admin_bp, recruiter_bp, candidate_bp):
+    for blueprint in (main_bp, auth_bp, admin_bp, recruiter_bp, candidate_bp, jobs_bp):
         app.register_blueprint(blueprint)
 
     register_error_handlers(app)

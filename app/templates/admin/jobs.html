@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manage jobs | RecruitAI{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">All jobs</h1>
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Status</th>
+                <th>Applicants</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td><a href="{{ url_for('jobs.job_detail', job_id=job.id) }}">{{ job.title }}</a></td>
+                <td>{{ job.recruiter.company_name }}</td>
+                <td><span class="badge bg-{{ 'success' if job.status == 'open' else 'secondary' }}">{{ job.status|title
+                        }}</span></td>
+                <td>{{ job.applications|length }}</td>
+                <td class="text-end">
+                    <form method="post" class="d-inline" action="{{ url_for('admin.set_job_status', job_id=job.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {% if job.status == 'open' %}
+                        <input type="hidden" name="status" value="closed">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Close</button>
+                        {% else %}
+                        <input type="hidden" name="status" value="open">
+                        <button class="btn btn-sm btn-outline-success" type="submit">Reopen</button>
+                        {% endif %}
+                    </form>
+                    <form method="post" class="d-inline" action="{{ url_for('admin.delete_job', job_id=job.id) }}"
+                        onsubmit="return confirm('Delete this job?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center text-muted">No jobs yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

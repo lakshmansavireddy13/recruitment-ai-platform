@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} | RecruitAI{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('jobs.list_jobs') }}" class="text-decoration-none">&larr; Back to jobs</a>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1 class="h3">{{ job.title }}</h1>
+                <p class="text-muted mb-2">
+                    {{ job.recruiter.company_name }}{% if job.location %} &middot; {{ job.location }}{% endif %}
+                </p>
+            </div>
+            {% if job.status != 'open' %}
+            <span class="badge bg-warning text-dark">{{ job.status|title }} (not visible to candidates)</span>
+            {% endif %}
+        </div>
+
+        <p>
+            <span class="badge bg-secondary">{{ job_types[job.job_type] }}</span>
+            <span class="badge bg-light text-dark border">
+                Experience: {{ job.min_experience }}{% if job.max_experience %}&ndash;{{ job.max_experience }}{% else
+                %}+{% endif %} years
+            </span>
+        </p>
+
+        <h2 class="h6 mt-4">Required skills</h2>
+        <div class="mb-3">
+            {% for js in job.job_skills %}
+            <span class="badge bg-primary-subtle text-primary-emphasis">{{ js.skill.name }}</span>
+            {% else %}
+            <span class="text-muted">None listed</span>
+            {% endfor %}
+        </div>
+
+        <h2 class="h6">Description</h2>
+        <p style="white-space: pre-wrap;">{{ job.description }}</p>
+
+        {% if current_user.role == 'candidate' %}
+        <button class="btn btn-primary" disabled>Apply (coming in a later phase)</button>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

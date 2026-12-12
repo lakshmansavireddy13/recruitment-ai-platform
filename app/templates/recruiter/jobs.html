@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My jobs | RecruitAI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">My jobs</h1>
+    <a class="btn btn-primary" href="{{ url_for('recruiter.create_job') }}">Post a new job</a>
+</div>
+
+{% if jobs %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Applicants</th>
+                <th>Posted</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td><a href="{{ url_for('jobs.job_detail', job_id=job.id) }}">{{ job.title }}</a></td>
+                <td>{{ job.job_type.replace('_', ' ')|title }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if job.status == 'open' else 'secondary' }}">
+                        {{ job.status|title }}
+                    </span>
+                </td>
+                <td>{{ job.applications|length }}</td>
+                <td>{{ job.created_at.strftime('%d %b %Y') }}</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary"
+                        href="{{ url_for('recruiter.edit_job', job_id=job.id) }}">Edit</a>
+                    <form method="post" class="d-inline" action="{{ url_for('recruiter.delete_job', job_id=job.id) }}"
+                        onsubmit="return confirm('Delete this job? This cannot be undone.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">You haven't posted any jobs yet.</div>
+{% endif %}
+{% endblock %}
