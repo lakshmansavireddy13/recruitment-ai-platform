@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}My resumes | RecruitAI{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">My resumes</h1>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+            {{ render_field(form.resume) }}
+            <button type="submit" class="btn btn-primary">Upload</button>
+            <span class="text-muted ms-2">{{ resumes|length }} of {{ max_resumes }} used</span>
+        </form>
+    </div>
+</div>
+
+{% if resumes %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>File</th>
+                <th>Size</th>
+                <th>Uploaded</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in resumes %}
+            <tr>
+                <td>{{ r.original_filename }}</td>
+                <td>{{ (r.file_size_bytes / 1024)|round(1) }} KB</td>
+                <td>{{ r.uploaded_at.strftime('%d %b %Y, %H:%M') }}</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" target="_blank"
+                        href="{{ url_for('resumes.view_resume', resume_id=r.id) }}">View</a>
+                    <a class="btn btn-sm btn-outline-secondary"
+                        href="{{ url_for('resumes.view_resume', resume_id=r.id, download=1) }}">Download</a>
+                    <form method="post" class="d-inline"
+                        action="{{ url_for('candidate.remove_resume', resume_id=r.id) }}"
+                        onsubmit="return confirm('Delete this resume?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">You haven't uploaded a resume yet.</div>
+{% endif %}
+{% endblock %}

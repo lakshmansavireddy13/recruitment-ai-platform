@@ -23,8 +23,9 @@ def create_app(config_name="development"):
     from app.routes.recruiter import recruiter_bp
     from app.routes.candidate import candidate_bp
     from app.routes.jobs import jobs_bp
+    from app.routes.resumes import resumes_bp
 
-    for blueprint in (main_bp, auth_bp, admin_bp, recruiter_bp, candidate_bp, jobs_bp):
+    for blueprint in (main_bp, auth_bp, admin_bp, recruiter_bp, candidate_bp, jobs_bp, resumes_bp):
         app.register_blueprint(blueprint)
 
     register_error_handlers(app)
@@ -45,6 +46,13 @@ def register_error_handlers(app):
             "errors/error.html", code=404, title="Page not found",
             message="The page you are looking for doesn't exist.",
         ), 404
+
+    @app.errorhandler(413)
+    def too_large(e):
+        return render_template(
+            "errors/error.html", code=413, title="File too large",
+            message="The uploaded file is larger than the 5 MB limit.",
+        ), 413
 
     @app.errorhandler(500)
     def server_error(e):

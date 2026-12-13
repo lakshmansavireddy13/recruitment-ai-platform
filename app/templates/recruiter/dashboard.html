@@ -4,7 +4,34 @@
 {% block content %}
 <h1 class="h3">Welcome, {{ current_user.recruiter.full_name }}</h1>
 <p class="text-muted">Recruiter dashboard &middot; {{ current_user.recruiter.company_name }}</p>
-<div class="alert alert-info">
-    Coming in later phases: job postings, applicants, ranking, and interview questions.
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="display-6">{{ stats.total }}</div>
+                <div class="text-muted">Jobs posted</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="display-6">{{ stats.open }}</div>
+                <div class="text-muted">Open jobs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="display-6">{{ stats.applications }}</div>
+                <div class="text-muted">Applications</div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<a class="btn btn-primary" href="{{ url_for('recruiter.create_job') }}">Post a new job</a>
+<a class="btn btn-outline-secondary" href="{{ url_for('recruiter.my_jobs') }}">My jobs</a>
 {% endblock %}

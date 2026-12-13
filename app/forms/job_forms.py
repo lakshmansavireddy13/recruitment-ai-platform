@@ -27,10 +27,8 @@ class JobForm(FlaskForm):
         validators=[Optional(), NumberRange(min=0, max=50)],
     )
     status = SelectField(
-        "Status",
-        choices=[("open", "Open (visible to candidates)"),
-                 ("draft", "Draft (hidden)"),
-                 ("closed", "Closed (hidden)")],
+    "Status",
+    choices=[("open", "Open"), ("draft", "Draft (hidden)"), ("closed", "Closed")],
     )
     description = TextAreaField(
         "Job description", validators=[DataRequired(), Length(min=30, max=10000)]
