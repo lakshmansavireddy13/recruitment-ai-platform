@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.forms.auth_forms import LoginForm, RegistrationForm
-from app.models import Candidate, Recruiter, User
+from app.models import Candidate, User
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -21,20 +21,13 @@ def register():
 
     form = RegistrationForm()
     if form.validate_on_submit():
-        user = User(email=form.email.data.strip().lower(), role=form.role.data)
+        user = User(email=form.email.data.strip().lower(), role="candidate")
         user.set_password(form.password.data)
         try:
             db.session.add(user)
             db.session.flush()  # gives `user` its id without committing yet
 
-            if user.role == "candidate":
-                profile = Candidate(user_id=user.id, full_name=form.full_name.data.strip())
-            else:
-                profile = Recruiter(
-                    user_id=user.id,
-                    full_name=form.full_name.data.strip(),
-                    company_name=form.company_name.data.strip(),
-                )
+            profile = Candidate(user_id=user.id, full_name=form.full_name.data.strip())
             db.session.add(profile)
             db.session.commit()
         except IntegrityError:

@@ -1,23 +1,22 @@
 {% extends "base.html" %}
 {% from "_macros.html" import render_field %}
 
-{% block title %}Register | RecruitAI{% endblock %}
+{% block title %}Register | TalentRank{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-7 col-lg-5">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h2 class="h4 mb-3">Create your account</h2>
+                <h2 class="h4 mb-1">Create candidate account</h2>
+                <p class="text-muted small mb-3">Upload your resume, see your extracted skills, and apply to open positions.</p>
                 <form method="post" novalidate>
                     {{ form.hidden_tag() }}
-                    {{ render_field(form.role, "form-select") }}
                     {{ render_field(form.full_name) }}
-                    <div id="company-group">{{ render_field(form.company_name) }}</div>
                     {{ render_field(form.email) }}
                     {{ render_field(form.password) }}
                     {{ render_field(form.confirm_password) }}
-                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                    <button type="submit" class="btn btn-primary w-100">Register as Candidate</button>
                 </form>
                 <p class="mt-3 mb-0 text-center">
                     Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
@@ -26,17 +25,4 @@
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    const roleSelect = document.getElementById("role");
-    const companyGroup = document.getElementById("company-group");
-
-    function toggleCompany() {
-        companyGroup.style.display = roleSelect.value === "recruiter" ? "block" : "none";
-    }
-    roleSelect.addEventListener("change", toggleCompany);
-    toggleCompany();
-</script>
 {% endblock %}

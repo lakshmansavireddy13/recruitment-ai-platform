@@ -287,6 +287,15 @@
                                     <button type="submit" class="dropdown-item small text-danger">Mark Not Suitable</button>
                                 </form>
                             </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <form method="post" action="{{ url_for('recruiter.delete_candidate_application', application_id=item.application_id) }}"
+                                      onsubmit="return confirm('Remove this candidate application from screening?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                    <button type="submit" class="dropdown-item small text-danger">Remove Candidate</button>
+                                </form>
+                            </li>
                         </ul>
                     </div>
                 </div>

@@ -8,7 +8,7 @@ from flask import (
 from flask_login import current_user
 
 from app.extensions import db
-from app.models import Application, InterviewQuestion, Job, JobSkill, Skill
+from app.models import Application, InterviewQuestion, Job, JobSkill, ResumeAnalysis, Skill
 from app.services.cv_pipeline import ingest_resume_for_job, is_allowed_file
 from app.services.dashboard_service import build_recruiter_dashboard_data
 from app.services.rag_engine import generate_chat_response, search_candidate_chunks
@@ -170,6 +170,29 @@ def update_candidate_status(application_id):
     flash("Candidate status updated.", "success")
 
     next_url = request.form.get("next") or url_for("recruiter.candidate_detail", application_id=application.id)
+    return redirect(next_url)
+
+
+@recruiter_bp.route("/candidates/<int:application_id>/delete", methods=["POST"])
+@role_required("recruiter")
+def delete_candidate_application(application_id):
+    """Remove a candidate application and its job-specific analysis from recruiter screening."""
+    application = Application.query.get_or_404(application_id)
+    if application.job.recruiter_id != current_user.recruiter.id:
+        return redirect(url_for("recruiter.dashboard"))
+
+    candidate_name = application.candidate.full_name
+    InterviewQuestion.query.filter_by(
+        job_id=application.job_id, candidate_id=application.candidate_id
+    ).delete()
+    ResumeAnalysis.query.filter_by(
+        resume_id=application.resume_id, job_id=application.job_id
+    ).delete()
+    db.session.delete(application)
+    db.session.commit()
+
+    flash(f"Removed {candidate_name} from screening.", "info")
+    next_url = request.form.get("next") or url_for("recruiter.dashboard")
     return redirect(next_url)
 
 
