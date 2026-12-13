@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Resume details | RecruitAI{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('candidate.resumes') }}" class="text-decoration-none">&larr; Back to my resumes</a>
+<h1 class="h4 mt-3">{{ resume.original_filename }}</h1>
+
+<div class="alert alert-info">
+    This is what the system automatically read from your PDF. It can contain mistakes, and it
+    never makes hiring decisions on its own.
+</div>
+
+{% if resume.extracted_text %}
+<div class="row g-3 mb-3">
+    <div class="col-md-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Contact details found</h2>
+                <dl class="mb-0">
+                    <dt>Name</dt>
+                    <dd>{{ resume.parsed_name or 'Not found' }}</dd>
+                    <dt>Email</dt>
+                    <dd>{{ resume.parsed_email or 'Not found' }}</dd>
+                    <dt>Phone</dt>
+                    <dd>{{ resume.parsed_phone or 'Not found' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Skills found ({{ resume.extracted_skills|length }})</h2>
+                {% for es in resume.extracted_skills|sort(attribute='skill.name') %}
+                <span class="badge bg-primary-subtle text-primary-emphasis">{{ es.skill.name }}</span>
+                {% else %}
+                <span class="text-muted">None of the known skills were found.</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Education</h2>
+                <p class="mb-0" style="white-space: pre-wrap;">{{ resume.education_text or 'Not found' }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Experience</h2>
+                <p class="mb-0" style="white-space: pre-wrap;">{{ resume.experience_text or 'Not found' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6">Text preview (first 2000 characters)</h2>
+        <pre class="bg-light p-3 small mb-0" style="white-space: pre-wrap;">{{ resume.extracted_text[:2000] }}</pre>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">No text has been read from this resume yet.</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('candidate.rescan_resume', resume_id=resume.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-outline-primary">Re-scan this resume</button>
+</form>
+{% endblock %}

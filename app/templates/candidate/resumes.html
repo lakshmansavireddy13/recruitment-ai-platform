@@ -22,6 +22,7 @@
         <thead class="table-light">
             <tr>
                 <th>File</th>
+                <th>Skills found</th>
                 <th>Size</th>
                 <th>Uploaded</th>
                 <th></th>
@@ -31,9 +32,18 @@
             {% for r in resumes %}
             <tr>
                 <td>{{ r.original_filename }}</td>
+                <td>
+                    {% if r.extracted_text %}
+                    <span class="badge bg-success">{{ r.extracted_skills|length }}</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Not analysed</span>
+                    {% endif %}
+                </td>
                 <td>{{ (r.file_size_bytes / 1024)|round(1) }} KB</td>
                 <td>{{ r.uploaded_at.strftime('%d %b %Y, %H:%M') }}</td>
                 <td class="text-end">
+                    <a class="btn btn-sm btn-outline-dark"
+                        href="{{ url_for('candidate.resume_detail', resume_id=r.id) }}">Details</a>
                     <a class="btn btn-sm btn-outline-primary" target="_blank"
                         href="{{ url_for('resumes.view_resume', resume_id=r.id) }}">View</a>
                     <a class="btn btn-sm btn-outline-secondary"
