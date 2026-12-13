@@ -153,21 +153,38 @@ def candidate_detail(application_id):
     )
 
 
+STATUS_LABELS = {
+    "applied": "Pending Review",
+    "under_review": "Consider",
+    "shortlisted": "Shortlisted",
+    "rejected": "Not Suitable",
+}
+
+
 @recruiter_bp.route("/candidates/<int:application_id>/status", methods=["POST"])
 @role_required("recruiter")
 def update_candidate_status(application_id):
+    """Save or clear a recruiter hiring decision and notes for an application."""
     application = Application.query.get_or_404(application_id)
     if application.job.recruiter_id != current_user.recruiter.id:
         return redirect(url_for("recruiter.dashboard"))
 
-    new_status = request.form.get("status")
-    if new_status in ("applied", "under_review", "shortlisted", "rejected"):
-        application.status = new_status
-    notes = request.form.get("recruiter_notes")
-    if notes is not None:
-        application.recruiter_notes = notes.strip()
-    db.session.commit()
-    flash("Candidate status updated.", "success")
+    action = (request.form.get("action") or "").strip()
+    if action == "clear":
+        application.status = "applied"
+        application.recruiter_notes = ""
+        db.session.commit()
+        flash(f"Cleared hiring decision for {application.candidate.full_name} (Pending Review).", "info")
+    else:
+        new_status = request.form.get("status")
+        if new_status in STATUS_LABELS:
+            application.status = new_status
+        notes = request.form.get("recruiter_notes")
+        if notes is not None:
+            application.recruiter_notes = notes.strip()
+        db.session.commit()
+        label = STATUS_LABELS.get(application.status, application.status)
+        flash(f"Decision saved for {application.candidate.full_name}: {label}.", "success")
 
     next_url = request.form.get("next") or url_for("recruiter.candidate_detail", application_id=application.id)
     return redirect(next_url)

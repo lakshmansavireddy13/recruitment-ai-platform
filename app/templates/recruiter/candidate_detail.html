@@ -4,7 +4,7 @@
 {% block content %}
 <div class="tr-page-header">
     <div class="d-flex align-items-center gap-3">
-        <a href="{{ url_for('recruiter.dashboard', job_id=application.job_id) }}" class="tr-btn tr-btn-outline py-1 px-2">&larr; Back</a>
+        <a href="{{ url_for('recruiter.dashboard') }}" class="tr-btn tr-btn-outline py-1 px-2">&larr; Back to Dashboard</a>
         <div>
             <h1 class="tr-page-title">{{ application.candidate.full_name }}</h1>
             <p class="tr-page-subtitle">
@@ -20,8 +20,10 @@
             <span class="tr-status-pill tr-status-shortlisted">Shortlisted</span>
         {% elif application.status == 'rejected' %}
             <span class="tr-status-pill tr-status-rejected">Not Suitable</span>
-        {% else %}
+        {% elif application.status == 'under_review' %}
             <span class="tr-status-pill tr-status-consider">Consider</span>
+        {% else %}
+            <span class="tr-status-pill tr-status-pending">Pending Review</span>
         {% endif %}
     </div>
 </div>
@@ -132,8 +134,9 @@
                 <div class="mb-3">
                     <label class="tr-field-label" for="status">Candidate Status</label>
                     <select class="tr-select" id="status" name="status">
+                        <option value="applied" {% if application.status == 'applied' %}selected{% endif %}>Pending Review (No Decision)</option>
                         <option value="shortlisted" {% if application.status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
-                        <option value="under_review" {% if application.status in ('applied', 'under_review') %}selected{% endif %}>Consider</option>
+                        <option value="under_review" {% if application.status == 'under_review' %}selected{% endif %}>Consider</option>
                         <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Not Suitable</option>
                     </select>
                 </div>
@@ -141,7 +144,8 @@
                     <label class="tr-field-label" for="recruiter_notes">Recruiter Notes</label>
                     <textarea class="tr-input" id="recruiter_notes" name="recruiter_notes" rows="3" placeholder="Add interview notes or follow-up details...">{{ application.recruiter_notes or '' }}</textarea>
                 </div>
-                <button type="submit" class="tr-btn tr-btn-primary w-100 justify-content-center">Save Decision</button>
+                <button type="submit" name="action" value="save" class="tr-btn tr-btn-primary w-100 justify-content-center">Save Decision</button>
+                <button type="submit" name="action" value="clear" class="tr-btn tr-btn-outline w-100 justify-content-center mt-2">Clear Decision</button>
             </form>
         </div>
 

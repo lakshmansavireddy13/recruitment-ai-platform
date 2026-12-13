@@ -142,7 +142,8 @@ def build_recruiter_dashboard_data(recruiter, args, upload_folder: str) -> dict:
     avg_score = round(sum(scores_list) / total_count) if total_count else 0
     recommended_count = sum(
         1 for i in filtered_items
-        if i["status"] == "shortlisted" or i["overall_score"] >= settings.shortlist_threshold
+        if i["status"] != "rejected"
+        and (i["status"] == "shortlisted" or i["overall_score"] >= settings.shortlist_threshold)
     )
 
     # Chart 1: Match Score Distribution

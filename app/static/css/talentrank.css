@@ -768,6 +768,11 @@ body {
 }
 
 .tr-status-rejected {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.tr-status-pending {
     background: #f1f5f9;
     color: #475569;
 }

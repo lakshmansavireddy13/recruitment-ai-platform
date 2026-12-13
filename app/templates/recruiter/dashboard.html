@@ -217,6 +217,17 @@
                                 <span>{{ item.location }}</span>
                             </div>
                         </div>
+                        <div class="mt-1">
+                            {% if item.status == 'shortlisted' %}
+                                <span class="tr-status-pill tr-status-shortlisted">Shortlisted</span>
+                            {% elif item.status == 'rejected' %}
+                                <span class="tr-status-pill tr-status-rejected">Not Suitable</span>
+                            {% elif item.status == 'under_review' %}
+                                <span class="tr-status-pill tr-status-consider">Consider</span>
+                            {% else %}
+                                <span class="tr-status-pill tr-status-pending">Pending Review</span>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
 
@@ -283,8 +294,16 @@
                                 <form method="post" action="{{ url_for('recruiter.update_candidate_status', application_id=item.application_id) }}">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="status" value="rejected">
-                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
                                     <button type="submit" class="dropdown-item small text-danger">Mark Not Suitable</button>
+                                </form>
+                            </li>
+                            <li>
+                                <form method="post" action="{{ url_for('recruiter.update_candidate_status', application_id=item.application_id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="clear">
+                                    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                                    <button type="submit" class="dropdown-item small text-muted">Clear Decision</button>
                                 </form>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
@@ -292,7 +311,7 @@
                                 <form method="post" action="{{ url_for('recruiter.delete_candidate_application', application_id=item.application_id) }}"
                                       onsubmit="return confirm('Remove this candidate application from screening?');">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
                                     <button type="submit" class="dropdown-item small text-danger">Remove Candidate</button>
                                 </form>
                             </li>

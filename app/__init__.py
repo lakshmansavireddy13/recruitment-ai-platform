@@ -51,6 +51,12 @@ def create_app(config_name="development"):
         if not app.extensions.get("schema_ready"):
             _init_schema_once()
 
+    @app.after_request
+    def add_no_cache_headers(response):
+        if request.endpoint != "static" and response.mimetype == "text/html":
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        return response
+
     return app
 
 
