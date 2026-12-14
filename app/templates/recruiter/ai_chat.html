@@ -26,8 +26,11 @@
         </div>
         <div class="d-flex flex-wrap gap-1">
             <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt" data-q="Who are the top 3 candidates overall and why?">Top 3 candidates</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt" data-q="Which candidates have Zendesk or CRM experience?">Zendesk / CRM check</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt" data-q="Compare Python and SQL candidates">Compare tech picks</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt" data-q="Compare the top 2 candidates across skills and experience">Compare top 2</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt" id="dynamic-skill-prompt"
+                    data-q="{% if default_skills %}Which candidates have {{ default_skills|join(' or ') }} experience?{% else %}Which candidates have the strongest technical and communication skills?{% endif %}">
+                {% if default_skills %}Check {{ default_skills|join(' / ') }}{% else %}Skill Evidence Check{% endif %}
+            </button>
         </div>
     </div>
 
@@ -68,7 +71,28 @@
     const input = document.getElementById("chat-input");
     const box = document.getElementById("chat-messages");
     const jobSelect = document.getElementById("chat-job-id");
+    const dynamicBtn = document.getElementById("dynamic-skill-prompt");
+    const jobSkillsMap = {{ job_skills_map|tojson }};
+    const defaultSkills = {{ default_skills|tojson }};
     const csrfToken = "{{ csrf_token() }}";
+
+    function updateDynamicPrompt() {
+        if (!dynamicBtn) return;
+        const selected = jobSkillsMap[jobSelect.value] || defaultSkills;
+        if (selected && selected.length) {
+            const topTwo = selected.slice(0, 2);
+            dynamicBtn.textContent = `Check ${topTwo.join(" / ")}`;
+            dynamicBtn.dataset.q = `Which candidates have ${topTwo.join(" or ")} experience?`;
+        } else {
+            dynamicBtn.textContent = "Skill Evidence Check";
+            dynamicBtn.dataset.q = "Which candidates have the strongest technical and communication skills?";
+        }
+    }
+
+    if (jobSelect) {
+        jobSelect.addEventListener("change", updateDynamicPrompt);
+        updateDynamicPrompt();
+    }
 
     function appendBubble(role, text, sources) {
         const div = document.createElement("div");

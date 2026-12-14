@@ -343,7 +343,24 @@ def ai_chat():
     recruiter = current_user.recruiter
     jobs = Job.query.filter_by(recruiter_id=recruiter.id).order_by(Job.created_at.desc()).all()
     history = load_chat_history(current_app.config["UPLOAD_FOLDER"], current_user.id)
-    return render_template("recruiter/ai_chat.html", active_page="ai_chat", jobs=jobs, history=history)
+
+    job_skills_map = {}
+    all_job_skills = []
+    for j in jobs:
+        j_skills = [js.skill.name for js in j.job_skills]
+        job_skills_map[str(j.id)] = j_skills[:3]
+        for s in j_skills:
+            if s not in all_job_skills:
+                all_job_skills.append(s)
+
+    return render_template(
+        "recruiter/ai_chat.html",
+        active_page="ai_chat",
+        jobs=jobs,
+        history=history,
+        job_skills_map=job_skills_map,
+        default_skills=all_job_skills[:2],
+    )
 
 
 @recruiter_bp.route("/api/ai-chat", methods=["POST"])
