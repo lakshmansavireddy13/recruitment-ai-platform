@@ -1,18 +1,78 @@
 {% extends "base.html" %}
-{% block title %}Candidate Dashboard | TalentRank{% endblock %}
+{% block title %}Resume Analyzer &amp; Jobs | TalentRank{% endblock %}
 
 {% block content %}
 <div class="tr-page-header">
     <div>
         <h1 class="tr-page-title">Welcome, {{ candidate.full_name }}</h1>
-        <p class="tr-page-subtitle">Upload your resume, check detected skills, and apply to open roles.</p>
+        <p class="tr-page-subtitle">Analyze your resume ATS score, see missing skills for each role, and apply in one click.</p>
     </div>
+</div>
+
+<!-- ATS Resume Analyzer Summary Banner -->
+<div class="tr-analyzer-banner p-4 mb-4">
+    {% if analyzer %}
+        {% set circ = 169.65 %}
+        {% set offset = circ - (circ * analyzer.best_score / 100.0) %}
+        {% set ring_color = '#059669' if analyzer.best_score >= 75 else '#2563eb' if analyzer.best_score >= 50 else '#dc2626' %}
+        <div class="row align-items-center g-3">
+            <div class="col-md-auto text-center">
+                <div class="tr-score-ring mx-auto" style="width: 86px; height: 86px;">
+                    <svg width="86" height="86" viewBox="0 0 66 66">
+                        <circle cx="33" cy="33" r="27" fill="none" stroke="#dbeafe" stroke-width="5.5"/>
+                        <circle cx="33" cy="33" r="27" fill="none" stroke="{{ ring_color }}" stroke-width="5.5"
+                                stroke-linecap="round"
+                                stroke-dasharray="{{ circ }}"
+                                stroke-dashoffset="{{ '%.2f'|format(offset) }}"/>
+                    </svg>
+                    <div class="tr-score-ring-text">
+                        <span class="tr-score-ring-val fs-5">{{ analyzer.best_score }}%</span>
+                        <span class="tr-score-ring-sub">ATS Score</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h2 class="h6 fw-bold mb-0">Resume ATS Health &bull; {{ analyzer.filename }}</h2>
+                    {% if analyzer.best_job_title %}
+                        <span class="badge bg-primary-subtle text-primary">Top Match: {{ analyzer.best_job_title }}</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex flex-wrap gap-2 my-2">
+                    <span class="tr-skill-chip tr-skill-matched">&#10003; {{ analyzer.skills_count }} Skills Detected</span>
+                    <span class="tr-skill-chip {{ 'tr-skill-matched' if analyzer.has_email else 'tr-skill-missing' }}">
+                        {{ '✓ Email Detected' if analyzer.has_email else '! Add Email' }}
+                    </span>
+                    <span class="tr-skill-chip {{ 'tr-skill-matched' if analyzer.has_phone else 'tr-skill-missing' }}">
+                        {{ '✓ Phone Detected' if analyzer.has_phone else '+ Add Phone' }}
+                    </span>
+                    <span class="badge bg-white text-dark border fw-medium px-2 py-1">
+                        {{ '%.1f'|format(analyzer.experience_years) }} yrs exp &bull; {{ analyzer.word_count }} words
+                    </span>
+                </div>
+                {% if analyzer.tips %}
+                    <div class="small text-secondary">
+                        <strong class="text-dark">Next Improvement:</strong> {{ analyzer.tips[0] }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h2 class="h6 fw-bold mb-1">Get your instant ATS Resume Score</h2>
+                <p class="small text-muted mb-0">Upload your PDF, DOCX, or TXT resume below to unlock skill extraction, per-job match scores, and missing skill tips.</p>
+            </div>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">Step 1: Upload Resume</span>
+        </div>
+    {% endif %}
 </div>
 
 <div class="row g-4">
     <div class="col-lg-5">
         <div class="tr-card p-4 mb-4">
-            <h2 class="h6 fw-bold mb-3">Upload Resume (PDF, DOCX, TXT)</h2>
+            <h2 class="h6 fw-bold mb-1">Upload Resume (PDF, DOCX, TXT)</h2>
+            <p class="small text-muted mb-3">Latest uploaded resume is used automatically for ATS matching and applications.</p>
             <form method="post" action="{{ url_for('candidate.upload_resume') }}" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="file" name="resume_file" accept=".pdf,.docx,.txt" class="form-control mb-3" required>
@@ -21,11 +81,19 @@
         </div>
 
         <div class="tr-card p-4">
-            <h2 class="h6 fw-bold mb-3">Your Resumes</h2>
+            <h2 class="h6 fw-bold mb-3">Your Resumes &amp; Extracted Skills</h2>
             {% for r in resumes %}
                 <div class="border-bottom pb-3 mb-3">
-                    <div class="fw-semibold small">{{ r.original_filename }}</div>
-                    <div class="text-muted mb-2" style="font-size: 0.75rem;">Uploaded {{ r.uploaded_at.strftime('%Y-%m-%d %H:%M') if r.uploaded_at else '' }}</div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="fw-semibold small">{{ r.original_filename }}</div>
+                        {% if loop.first %}
+                            <span class="badge bg-primary-subtle text-primary">Active</span>
+                        {% endif %}
+                    </div>
+                    <div class="text-muted mb-2" style="font-size: 0.75rem;">
+                        Uploaded {{ r.uploaded_at.strftime('%Y-%m-%d %H:%M') if r.uploaded_at else '' }}
+                        {% if r.parsed_email %} &bull; {{ r.parsed_email }}{% endif %}
+                    </div>
                     <div class="d-flex flex-wrap gap-1">
                         {% for es in r.extracted_skills %}
                             <span class="badge bg-primary-subtle text-primary">{{ es.skill.name }}</span>
@@ -42,16 +110,22 @@
 
     <div class="col-lg-7">
         <div class="tr-card p-4 mb-4">
-            <h2 class="h6 fw-bold mb-3">Open Job Positions</h2>
+            <h2 class="h6 fw-bold mb-3">Open Job Positions &amp; ATS Match</h2>
             {% for job in open_jobs %}
-                <div class="border rounded-3 p-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-start gap-2">
+                {% set jm = job_matches.get(job.id) %}
+                <div class="border rounded-3 p-3 mb-3 bg-white">
+                    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
                         <div>
-                            <div class="fw-bold">{{ job.title }}</div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="fw-bold">{{ job.title }}</span>
+                                {% if jm %}
+                                    <span class="tr-status-pill {{ jm.badge_class }}">{{ jm.overall }}% ATS Match &bull; {{ jm.label }}</span>
+                                {% endif %}
+                            </div>
                             <div class="small text-muted">{{ job.location or 'Remote' }} &bull; {{ job.min_experience }}+ yrs exp</div>
                         </div>
                         {% if job.id in applied_job_ids %}
-                            <span class="badge bg-success-subtle text-success">Applied</span>
+                            <span class="badge bg-success-subtle text-success px-3 py-2">Applied</span>
                         {% else %}
                             <form method="post" action="{{ url_for('candidate.apply_job', job_id=job.id) }}" class="m-0">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -59,12 +133,33 @@
                             </form>
                         {% endif %}
                     </div>
+
                     <p class="small text-secondary mt-2 mb-2">{{ job.description }}</p>
-                    <div class="d-flex flex-wrap gap-1">
-                        {% for js in job.job_skills %}
-                            <span class="badge bg-light text-dark border">{{ js.skill.name }}</span>
-                        {% endfor %}
-                    </div>
+
+                    {% if jm %}
+                        <div class="tr-bar-track mb-2" style="height: 6px;">
+                            <div class="tr-bar-fill" style="width: {{ jm.overall }}%;"></div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% for ms in jm.matched_skills %}
+                                <span class="tr-skill-chip tr-skill-matched">&#10003; {{ ms }}</span>
+                            {% endfor %}
+                            {% for mis in jm.missing_skills %}
+                                <span class="tr-skill-chip tr-skill-missing">+ {{ mis }}</span>
+                            {% endfor %}
+                        </div>
+                        {% if jm.tip %}
+                            <div class="text-muted" style="font-size: 0.76rem;">
+                                <strong>ATS Tip:</strong> {{ jm.tip }}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for js in job.job_skills %}
+                                <span class="badge bg-light text-dark border">{{ js.skill.name }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
                 </div>
             {% else %}
                 <p class="text-muted small mb-0">No open job positions available right now.</p>
@@ -80,8 +175,16 @@
                         <div class="text-muted">Resume: {{ app_row.resume.original_filename }}</div>
                     </div>
                     <div class="text-end">
-                        <div class="fw-bold text-primary">{{ (app_row.keyword_match_score or 0)|round|int }}% Match</div>
-                        <span class="badge bg-secondary-subtle text-dark text-uppercase">{{ app_row.status }}</span>
+                        <div class="fw-bold text-primary mb-1">{{ (app_row.keyword_match_score or 0)|round|int }}% Match</div>
+                        {% if app_row.status == 'shortlisted' %}
+                            <span class="tr-status-pill tr-status-shortlisted">Shortlisted</span>
+                        {% elif app_row.status == 'rejected' %}
+                            <span class="tr-status-pill tr-status-rejected">Not Suitable</span>
+                        {% elif app_row.status == 'under_review' %}
+                            <span class="tr-status-pill tr-status-consider">Consider</span>
+                        {% else %}
+                            <span class="tr-status-pill tr-status-pending">Pending Review</span>
+                        {% endif %}
                     </div>
                 </div>
             {% else %}

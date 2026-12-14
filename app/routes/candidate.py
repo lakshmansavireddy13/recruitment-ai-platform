@@ -15,6 +15,73 @@ from app.utils.decorators import role_required
 candidate_bp = Blueprint("candidate", __name__, url_prefix="/candidate")
 
 
+def _build_resume_analyzer(cand, latest_resume, open_jobs):
+    """Compute live ATS resume health metrics and per-job match breakdowns for the candidate."""
+    if not latest_resume:
+        return None, {}
+
+    cand_skills = [es.skill.name for es in latest_resume.extracted_skills]
+    cand_skills_lower = {s.lower() for s in cand_skills}
+    exp_years = float(cand.experience_years or 0)
+    resume_text = latest_resume.extracted_text or ""
+
+    job_matches = {}
+    best_score = 0
+    best_job_title = None
+    best_tips = []
+
+    for job in open_jobs:
+        sc = score_candidate_for_job(
+            resume_text=resume_text,
+            matched_skills=cand_skills,
+            experience_years=exp_years,
+            job=job,
+        )
+        overall = round(sc["overall_score"])
+        job_skill_names = [js.skill.name for js in job.job_skills]
+        matched_for_job = [s for s in job_skill_names if s.lower() in cand_skills_lower]
+        missing_for_job = sc["missing_skills"]
+
+        if overall >= 75:
+            label, badge_cls = "Strong Match", "tr-status-consider"
+        elif overall >= 50:
+            label, badge_cls = "Good Fit", "tr-status-shortlisted"
+        else:
+            label, badge_cls = "Needs Work", "tr-status-rejected"
+
+        job_matches[job.id] = {
+            "overall": overall,
+            "technical": round(sc["technical_score"]),
+            "experience": round(sc["experience_score"]),
+            "communication": round(sc["communication_score"]),
+            "label": label,
+            "badge_class": badge_cls,
+            "matched_skills": matched_for_job,
+            "missing_skills": missing_for_job,
+            "tip": sc["suggestions"][0] if sc["suggestions"] else "",
+        }
+        if overall >= best_score:
+            best_score = overall
+            best_job_title = job.title
+            best_tips = sc["suggestions"]
+
+    if not open_jobs:
+        best_score = min(95, 45 + len(cand_skills) * 4)
+
+    analyzer = {
+        "filename": latest_resume.original_filename,
+        "best_score": best_score,
+        "best_job_title": best_job_title,
+        "skills_count": len(cand_skills),
+        "experience_years": exp_years,
+        "word_count": len(resume_text.split()),
+        "has_email": bool(latest_resume.parsed_email or current_user.email),
+        "has_phone": bool(latest_resume.parsed_phone or cand.phone),
+        "tips": best_tips[:2],
+    }
+    return analyzer, job_matches
+
+
 @candidate_bp.route("/dashboard")
 @role_required("candidate")
 def dashboard():
@@ -24,6 +91,9 @@ def dashboard():
     applied_job_ids = {a.job_id for a in applications}
     open_jobs = Job.query.filter_by(status="open").order_by(Job.created_at.desc()).all()
 
+    latest_resume = resumes[0] if resumes else None
+    analyzer, job_matches = _build_resume_analyzer(cand, latest_resume, open_jobs)
+
     return render_template(
         "candidate/dashboard.html",
         candidate=cand,
@@ -31,6 +101,8 @@ def dashboard():
         applications=applications,
         applied_job_ids=applied_job_ids,
         open_jobs=open_jobs,
+        analyzer=analyzer,
+        job_matches=job_matches,
     )
 
 

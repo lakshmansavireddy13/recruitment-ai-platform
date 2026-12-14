@@ -20,18 +20,24 @@
                 </svg>
                 <span>TalentRank</span>
             </a>
-            <div class="d-flex align-items-center gap-2">
-                {% if current_user.is_authenticated %}
-                    <a class="tr-btn tr-btn-outline py-1 px-3"
-                       href="{{ url_for(current_user.role ~ '.dashboard') }}">Dashboard</a>
-                    <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="tr-btn tr-btn-primary py-1 px-3">Log out</button>
-                    </form>
-                {% else %}
-                    <a class="tr-btn tr-btn-outline py-1 px-3" href="{{ url_for('auth.login') }}">Log in</a>
-                    <a class="tr-btn tr-btn-primary py-1 px-3" href="{{ url_for('auth.register') }}">Get Started</a>
+            <div class="d-flex align-items-center gap-3">
+                {% if not current_user.is_authenticated %}
+                    <a class="text-decoration-none text-secondary small fw-medium d-none d-md-inline" href="{{ url_for('main.home', _anchor='how-it-works') }}">How it works</a>
+                    <a class="text-decoration-none text-secondary small fw-medium d-none d-md-inline" href="{{ url_for('main.home', _anchor='features') }}">Features</a>
                 {% endif %}
+                <div class="d-flex align-items-center gap-2">
+                    {% if current_user.is_authenticated %}
+                        <a class="tr-btn tr-btn-outline py-1 px-3"
+                           href="{{ url_for(current_user.role ~ '.dashboard') }}">Dashboard</a>
+                        <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="tr-btn tr-btn-primary py-1 px-3">Log out</button>
+                        </form>
+                    {% else %}
+                        <a class="tr-btn tr-btn-outline py-1 px-3" href="{{ url_for('auth.login') }}">Log in</a>
+                        <a class="tr-btn tr-btn-primary py-1 px-3" href="{{ url_for('auth.register') }}">Analyze Resume</a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>

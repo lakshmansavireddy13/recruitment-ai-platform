@@ -1,49 +1,170 @@
 {% extends "base.html" %}
-{% block title %}TalentRank | AI-Powered CV Screening &amp; Candidate Ranking{% endblock %}
+{% block title %}TalentRank | AI Resume Analyzer &amp; Smart Hiring{% endblock %}
 
 {% block content %}
-<div class="tr-card p-5 mb-4">
+<!-- Hero Section -->
+<section class="tr-hero p-4 p-md-5 mb-4">
     <div class="row align-items-center g-4">
-        <div class="col-lg-7">
-            <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 rounded-pill">AI Recruitment &amp; Resume Intelligence</span>
+        <div class="col-lg-6">
+            <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 rounded-pill fw-semibold">
+                AI Resume Analyzer &amp; Smart Hiring
+            </span>
             <h1 class="display-6 fw-bold mb-3" style="letter-spacing: -0.02em;">
-                Screen, rank, and hire top candidates in seconds.
+                Check your ATS resume score and match with the right jobs.
             </h1>
             <p class="text-muted fs-6 mb-4">
-                Upload PDF, DOCX, or TXT resumes, score candidates across 5 core dimensions, query your talent pool with RAG Semantic Search and AI Chat, and export top-ranked shortlists.
+                Upload your resume in PDF, DOCX, or TXT to get an instant compatibility score, highlight missing skills, and receive tailored suggestions — while hiring teams rank top candidates effortlessly.
             </p>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="d-flex flex-wrap gap-2 mb-4">
                 {% if current_user.is_authenticated %}
-                    <a class="tr-btn tr-btn-primary" href="{{ url_for(current_user.role ~ '.dashboard') }}">Open Dashboard</a>
+                    <a class="tr-btn tr-btn-primary px-4 py-2" href="{{ url_for(current_user.role ~ '.dashboard') }}">Open Dashboard</a>
                 {% else %}
-                    <a class="tr-btn tr-btn-primary" href="{{ url_for('auth.register') }}">Create Free Account</a>
-                    <a class="tr-btn tr-btn-outline" href="{{ url_for('auth.login') }}">Log in</a>
+                    <a class="tr-btn tr-btn-primary px-4 py-2" href="{{ url_for('auth.register') }}">Analyze Your Resume Free</a>
+                    <a class="tr-btn tr-btn-outline px-4 py-2" href="{{ url_for('auth.login') }}">Log in</a>
                 {% endif %}
             </div>
+            <div class="d-flex flex-wrap gap-3 text-muted small">
+                <span>&#10003; Instant PDF / DOCX / TXT scan</span>
+                <span>&#10003; ATS Skill Gap Check</span>
+                <span>&#10003; AI Recruiter Ranking</span>
+            </div>
         </div>
-        <div class="col-lg-5">
-            <div class="p-4 rounded-4 border bg-light">
-                <div class="small fw-bold text-uppercase text-muted mb-3">Platform Capabilities</div>
-                <div class="d-flex flex-column gap-3 small">
-                    <div class="d-flex justify-content-between">
-                        <span>5-Category Match Scoring</span>
-                        <span class="fw-bold text-primary">0–100%</span>
+
+        <!-- Visual ATS Score Preview Card -->
+        <div class="col-lg-6">
+            <div class="tr-preview-card p-4">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                    <div>
+                        <div class="fw-bold small">ATS Resume Match Report</div>
+                        <div class="text-muted" style="font-size: 0.76rem;">Sample Role &bull; Senior Python Backend Engineer</div>
                     </div>
-                    <div class="d-flex justify-content-between">
-                        <span>Bulk CV Parsing</span>
-                        <span class="fw-bold text-primary">PDF / DOCX / TXT</span>
+                    <span class="tr-status-pill tr-status-consider">Strong Match</span>
+                </div>
+
+                <div class="row align-items-center g-3 mb-3">
+                    <div class="col-sm-4 text-center">
+                        {% set circ = 169.65 %}
+                        {% set offset = circ - (circ * 88 / 100.0) %}
+                        <div class="tr-score-ring mx-auto" style="width: 84px; height: 84px;">
+                            <svg width="84" height="84" viewBox="0 0 66 66">
+                                <circle cx="33" cy="33" r="27" fill="none" stroke="#e2e8f0" stroke-width="5.5"/>
+                                <circle cx="33" cy="33" r="27" fill="none" stroke="#2563eb" stroke-width="5.5"
+                                        stroke-linecap="round"
+                                        stroke-dasharray="{{ circ }}"
+                                        stroke-dashoffset="{{ '%.2f'|format(offset) }}"/>
+                            </svg>
+                            <div class="tr-score-ring-text">
+                                <span class="tr-score-ring-val fs-5">88%</span>
+                                <span class="tr-score-ring-sub">ATS Score</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="d-flex justify-content-between">
-                        <span>RAG Semantic Search &amp; AI Chat</span>
-                        <span class="fw-bold text-primary">TF-IDF + LLM</span>
+                    <div class="col-sm-8">
+                        <div class="tr-breakdown-list">
+                            <div class="tr-breakdown-row">
+                                <span class="tr-breakdown-label">Technical Skills</span>
+                                <div class="tr-bar-track"><div class="tr-bar-fill" style="width: 92%;"></div></div>
+                                <span class="tr-breakdown-val">92%</span>
+                            </div>
+                            <div class="tr-breakdown-row">
+                                <span class="tr-breakdown-label">Experience</span>
+                                <div class="tr-bar-track"><div class="tr-bar-fill" style="width: 86%;"></div></div>
+                                <span class="tr-breakdown-val">86%</span>
+                            </div>
+                            <div class="tr-breakdown-row">
+                                <span class="tr-breakdown-label">Communication</span>
+                                <div class="tr-bar-track"><div class="tr-bar-fill" style="width: 84%;"></div></div>
+                                <span class="tr-breakdown-val">84%</span>
+                            </div>
+                            <div class="tr-breakdown-row">
+                                <span class="tr-breakdown-label">Problem Solving</span>
+                                <div class="tr-bar-track"><div class="tr-bar-fill" style="width: 90%;"></div></div>
+                                <span class="tr-breakdown-val">90%</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="d-flex justify-content-between">
-                        <span>Analytics &amp; CSV Export</span>
-                        <span class="fw-bold text-primary">Top 10 &amp; Full</span>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-semibold mb-2" style="font-size: 0.76rem; color: var(--tr-muted);">SKILL MATCH SNAPSHOT</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="tr-skill-chip tr-skill-matched">&#10003; Python</span>
+                        <span class="tr-skill-chip tr-skill-matched">&#10003; Flask</span>
+                        <span class="tr-skill-chip tr-skill-matched">&#10003; MySQL</span>
+                        <span class="tr-skill-chip tr-skill-matched">&#10003; REST API</span>
+                        <span class="tr-skill-chip tr-skill-missing">+ Docker</span>
+                        <span class="tr-skill-chip tr-skill-missing">+ AWS</span>
                     </div>
+                </div>
+
+                <div class="p-2 px-3 rounded-3 bg-light small text-secondary">
+                    <strong class="text-dark">AI Tip:</strong> Add measurable impact and highlight Docker/AWS experience to boost your shortlist score above 92%.
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="tr-card p-4 h-100">
+                <div class="tr-step-badge mb-3">1</div>
+                <h2 class="h6 fw-bold mb-2">Upload Your Resume</h2>
+                <p class="small text-muted mb-0">Upload any PDF, DOCX, or TXT resume. Our parser automatically extracts your skills, contact info, and years of experience.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="tr-card p-4 h-100">
+                <div class="tr-step-badge mb-3">2</div>
+                <h2 class="h6 fw-bold mb-2">Get Instant ATS Insights</h2>
+                <p class="small text-muted mb-0">See your 0–100% ATS score for every open job, spot missing keywords right away, and follow clear improvement tips.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="tr-card p-4 h-100">
+                <div class="tr-step-badge mb-3">3</div>
+                <h2 class="h6 fw-bold mb-2">Apply &amp; Hire Faster</h2>
+                <p class="small text-muted mb-0">Job seekers apply in one click and track live decisions. Recruiters rank applicants, chat with AI, and export shortlists.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features for Candidates & Hiring Teams -->
+<section id="features">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="tr-card p-4 h-100">
+                <span class="badge bg-primary-subtle text-primary mb-2">For Job Seekers</span>
+                <h2 class="h5 fw-bold mb-3">Know how your CV scores before you apply</h2>
+                <ul class="small text-secondary ps-3 mb-3 d-flex flex-column gap-2">
+                    <li>Instant ATS match score preview against every open position</li>
+                    <li>Matched skills vs. missing skills breakdown to tailor your resume</li>
+                    <li>Resume completeness check (contact info, experience, detected skills)</li>
+                    <li>Real-time application tracking from submission to shortlist</li>
+                </ul>
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="tr-btn tr-btn-outline">Create Candidate Account &rarr;</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="tr-card p-4 h-100">
+                <span class="badge bg-success-subtle text-success mb-2">For Hiring Teams</span>
+                <h2 class="h5 fw-bold mb-3">Screen and rank candidates with full control</h2>
+                <ul class="small text-secondary ps-3 mb-3 d-flex flex-column gap-2">
+                    <li>Bulk CV upload &amp; automatic 5-dimension scoring with custom weights</li>
+                    <li>Smart candidate search, skill filters, and visual analytics charts</li>
+                    <li>Built-in AI Recruiter Chat and instant interview question generator</li>
+                    <li>One-click hiring decisions and CSV shortlist export</li>
+                </ul>
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.login') }}" class="tr-btn tr-btn-outline">Recruiter Sign In &rarr;</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}
