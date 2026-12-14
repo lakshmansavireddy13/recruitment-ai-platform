@@ -42,7 +42,7 @@
         {% endif %}
         {% for msg in history %}
             <div class="tr-msg {{ 'tr-msg-user' if msg.role == 'user' else 'tr-msg-assistant' }}">
-                <div style="white-space: pre-wrap;">{{ msg.content }}</div>
+                <div style="white-space: pre-wrap;">{{ msg.content|replace('**', '') }}</div>
                 {% if msg.sources %}
                     <div class="mt-2 pt-2 border-top d-flex flex-wrap gap-1">
                         {% for src in msg.sources %}
@@ -99,7 +99,7 @@
         div.className = "tr-msg " + (role === "user" ? "tr-msg-user" : "tr-msg-assistant");
         const body = document.createElement("div");
         body.style.whiteSpace = "pre-wrap";
-        body.textContent = text;
+        body.textContent = (text || "").replace(/\*\*/g, "");
         div.appendChild(body);
 
         if (sources && sources.length) {
